@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f6f8fc;
+  --surface: #ffffff;
+  --surface-elevated: #ffffffcc;
+  --foreground: #111827;
+  --muted-foreground: #5b6475;
+  --primary: #4f46e5;
+  --primary-strong: #4338ca;
+  --border: #dbe2ef;
+  --ring: #818cf8;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  --space-section: clamp(1.5rem, 2vw, 2.25rem);
+  --space-stack: clamp(0.875rem, 1.2vw, 1.125rem);
+
+  --shadow-soft: 0 8px 30px -16px rgb(15 23 42 / 22%);
+  --shadow-float: 0 12px 44px -20px rgb(79 70 229 / 35%);
+  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 70%);
+
+  --z-base: 1;
+  --z-sticky: 10;
+  --z-overlay: 40;
+
+  --bg-gradient: radial-gradient(
+      70% 60% at 0% 0%,
+      rgb(165 180 252 / 20%),
+      transparent 60%
+    ),
+    radial-gradient(80% 60% at 100% 0%, rgb(125 211 252 / 14%), transparent 58%),
+    linear-gradient(180deg, #f8faff 0%, #f5f8fc 100%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --font-sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Consolas", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #090d16;
+    --surface: #0f172a;
+    --surface-elevated: #0f172acc;
+    --foreground: #e5e7eb;
+    --muted-foreground: #a4adc3;
+    --primary: #818cf8;
+    --primary-strong: #6366f1;
+    --border: #27344d;
+    --ring: #818cf8;
+    --bg-gradient: radial-gradient(
+        70% 60% at 0% 0%,
+        rgb(99 102 241 / 25%),
+        transparent 60%
+      ),
+      radial-gradient(
+        80% 60% at 100% 0%,
+        rgb(56 189 248 / 14%),
+        transparent 58%
+      ),
+      linear-gradient(180deg, #060a13 0%, #090d16 100%);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+p {
+  color: var(--muted-foreground);
+}
+
+a,
+button,
+input,
+select {
+  transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease,
+    transform 200ms ease, box-shadow 220ms ease, opacity 200ms ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.surface-card {
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-soft), var(--shadow-inset);
+  backdrop-filter: blur(10px);
+}
+
+.interactive-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-float);
+}
+
+.animate-in {
+  animation: fade-up 420ms ease both;
+}
+
+.text-title {
+  font-size: clamp(1.65rem, 2vw, 2.4rem);
+  font-weight: 700;
+}
+
+.text-subtitle {
+  font-size: clamp(1.15rem, 1.5vw, 1.35rem);
+  font-weight: 600;
+}
+
+.text-body {
+  font-size: 0.975rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "crawl": "run-crawler.cmd",
+    "crawl:python": "python scripts/score_crawler.py",
+    "crawl:seed": "run-crawler.cmd --seed-only",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.8.2",
+    "ioredis": "^5.7.0",
+    "jszip": "^3.10.1",
+    "next": "16.2.6",
+    "pdfkit": "^0.17.2",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "sharp": "^0.34.2",
+    "svg-to-pdfkit": "^0.1.8",
+    "verovio": "^6.1.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/pdfkit": "^0.17.3",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.6",
+    "prisma": "^6.8.2",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,281 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ProviderConfig {
+  id          String   @id @default(cuid())
+  providerId  String   @unique
+  displayName String
+  baseUrl     String
+  apiKey      String?
+  timeoutMs   Int      @default(6000)
+  priority    Int      @default(100)
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SearchLog {
+  id        String   @id @default(cuid())
+  keyword   String
+  source    String?
+  freeOnly  Boolean  @default(false)
+  resultCnt Int
+  createdAt DateTime @default(now())
+}
+
+model ClickEvent {
+  id        String   @id @default(cuid())
+  scoreId   String
+  source    String
+  action    String
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id        String        @id @default(cuid())
+  email     String        @unique
+  role      UserRole      @default(USER)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  orders    Order[]
+  payments  Payment[]
+}
+
+model Order {
+  id           String       @id @default(cuid())
+  userId       String
+  scoreId      String
+  amount       Decimal      @db.Decimal(10, 2)
+  currency     String       @default("USD")
+  status       OrderStatus  @default(PENDING)
+  idempotency  String       @unique
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  user         User         @relation(fields: [userId], references: [id])
+  payment      Payment?
+  entitlement  Entitlement?
+}
+
+model Payment {
+  id                String         @id @default(cuid())
+  userId            String
+  orderId           String         @unique
+  provider          String
+  providerPaymentId String?        @unique
+  amount            Decimal        @db.Decimal(10, 2)
+  currency          String         @default("USD")
+  status            PaymentStatus  @default(REQUIRES_ACTION)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  user              User           @relation(fields: [userId], references: [id])
+  order             Order          @relation(fields: [orderId], references: [id])
+}
+
+model Entitlement {
+  id         String   @id @default(cuid())
+  userId     String
+  orderId    String   @unique
+  scoreId    String
+  startsAt   DateTime @default(now())
+  expiresAt  DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  order      Order    @relation(fields: [orderId], references: [id])
+  @@index([userId, scoreId])
+}
+
+model DownloadToken {
+  id          String   @id @default(cuid())
+  tokenHash   String   @unique
+  userId      String
+  scoreId     String
+  targetUrl   String
+  usedAt      DateTime?
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  @@index([userId, scoreId])
+}
+
+model CopyrightReport {
+  id            String        @id @default(cuid())
+  reporterEmail String
+  scoreId       String
+  reason        String
+  evidenceUrl   String?
+  status        ReportStatus  @default(OPEN)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  actorRole  String
+  action     String
+  targetType String
+  targetId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+}
+
+model OpenScoreScore {
+  id                 String      @id @default(cuid())
+  sourceKey          String      @unique
+  sourceScoreId      String      @unique
+  title              String
+  artist             String
+  sourceSha          String
+  sourceUpdatedAt    DateTime?
+  officialPageUrl    String
+  searchableText     String
+  copyrightNotice    String
+  rightsScope        String?
+  usageConstraints   String[]
+  territory          String[]
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  assets             ScoreAsset[]
+  generatedAssets    GeneratedAsset[]
+  generateJobs       GenerateJob[]
+  eligibilityAudits  EligibilityAudit[]
+}
+
+model ScoreAsset {
+  id           String          @id @default(cuid())
+  scoreId       String
+  kind          ScoreAssetKind
+  sourceUrl     String
+  sourceDomain  String
+  mimeType      String
+  fileName      String
+  sourceSha     String?
+  isPrimary     Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  score         OpenScoreScore  @relation(fields: [scoreId], references: [id], onDelete: Cascade)
+  @@index([scoreId, kind])
+}
+
+model SourceItemSnapshot {
+  id          String   @id @default(cuid())
+  provider    String
+  sourceKey   String
+  sourceSha   String
+  lastSeenAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@unique([provider, sourceKey])
+}
+
+model SyncJob {
+  id           String        @id @default(cuid())
+  provider     String
+  status       SyncJobStatus @default(RUNNING)
+  startedAt    DateTime      @default(now())
+  finishedAt   DateTime?
+  stats        Json?
+  errorMessage String?
+}
+
+model GeneratedAsset {
+  id           String              @id @default(cuid())
+  scoreId      String
+  assetType    GeneratedAssetType
+  mimeType     String
+  storagePath  String
+  status       GeneratedAssetStatus @default(READY)
+  errorMessage String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  score        OpenScoreScore      @relation(fields: [scoreId], references: [id], onDelete: Cascade)
+  @@index([scoreId, assetType])
+}
+
+model GenerateJob {
+  id         String            @id @default(cuid())
+  scoreId    String
+  strategy   String            @default("pdf_first")
+  attempt    Int               @default(1)
+  status     GenerateJobStatus @default(PENDING)
+  startedAt  DateTime          @default(now())
+  finishedAt DateTime?
+  errorMessage String?
+  score      OpenScoreScore    @relation(fields: [scoreId], references: [id], onDelete: Cascade)
+  @@index([scoreId, status])
+}
+
+model EligibilityAudit {
+  id            String   @id @default(cuid())
+  scoreId        String
+  decision       EligibilityDecision
+  reason         String
+  policyVersion  String   @default("v1")
+  createdAt      DateTime @default(now())
+  score          OpenScoreScore @relation(fields: [scoreId], references: [id], onDelete: Cascade)
+  @@index([scoreId, decision])
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum PaymentStatus {
+  REQUIRES_ACTION
+  SUCCEEDED
+  FAILED
+}
+
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+enum ScoreAssetKind {
+  MUSICXML
+  PDF
+  OTHER
+}
+
+enum SyncJobStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum GeneratedAssetType {
+  PDF
+  ZIP
+  PNG
+}
+
+enum GeneratedAssetStatus {
+  READY
+  FAILED
+}
+
+enum GenerateJobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum EligibilityDecision {
+  ALLOW
+  DENY
+}
